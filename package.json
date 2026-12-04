@@ -2,7 +2,7 @@
   "name": "antbyte",
   "version": "1.0.0",
   "private": true,
-  "description": "Antbyte - low data messaging app (login/register only)",
+  "description": "Antbyte - ultra low-data text messaging",
   "dependencies": {
     "@capacitor/android": "^6.1.0",
     "@capacitor/app": "^6.0.0",

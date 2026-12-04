@@ -1,16 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 18 19" shape-rendering="crispEdges">
 <defs>
-<radialGradient id="gl"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
-<radialGradient id="gr"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
-<radialGradient id="gs"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".95"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gr"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".95"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gs"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 </defs>
-<style>
-.l,.r,.s{opacity:0;animation:fade 2.4s ease-in-out infinite}
-.r{animation-delay:1.2s}
-.s{animation-delay:.6s}
-@keyframes fade{0%,100%{opacity:0}45%,55%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.l,.r,.s{animation:none;opacity:.8}}
-</style>
-<g fill="#fff"><rect x="5" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/></g>
-<g class="l"><circle cx="2.5" cy="1.5" r="2.2" fill="url(#gl)"/><rect x="2" y="1" width="1" height="1" fill="#ff2a2a"/></g><g class="l"><circle cx="0.5" cy="4.5" r="2.2" fill="url(#gl)"/><rect x="0" y="4" width="1" height="1" fill="#ff2a2a"/></g><g class="l"><circle cx="1.5" cy="12.5" r="2.2" fill="url(#gl)"/><rect x="1" y="12" width="1" height="1" fill="#ff2a2a"/></g><g class="r"><circle cx="11.5" cy="1.5" r="2.2" fill="url(#gr)"/><rect x="11" y="1" width="1" height="1" fill="#ff2a2a"/></g><g class="r"><circle cx="13.5" cy="4.5" r="2.2" fill="url(#gr)"/><rect x="13" y="4" width="1" height="1" fill="#ff2a2a"/></g><g class="r"><circle cx="12.5" cy="12.5" r="2.2" fill="url(#gr)"/><rect x="12" y="12" width="1" height="1" fill="#ff2a2a"/></g><g class="s"><circle cx="5.5" cy="0.5" r="2.2" fill="url(#gs)"/><rect x="5" y="0" width="1" height="1" fill="#ff2a2a"/></g><g class="s"><circle cx="8.5" cy="0.5" r="2.2" fill="url(#gs)"/><rect x="8" y="0" width="1" height="1" fill="#ff2a2a"/></g>
+<style type="text/css"><![CDATA[
+@keyframes ant-fade{0%,100%{opacity:0}40%,60%{opacity:1}}
+.l,.r,.s{opacity:0;animation:ant-fade 2.2s ease-in-out infinite}
+.r{animation-delay:1.1s}
+.s{animation-delay:.55s}
+]]></style>
+<g fill="#fff">
+<rect x="5" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/>
+<rect x="2" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/>
+<rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/>
+<rect x="3" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/>
+<rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/>
+<rect x="2" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/>
+<rect x="3" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/>
+<rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/>
+<rect x="4" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/>
+<rect x="3" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/>
+<rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/>
+<rect x="2" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/>
+<rect x="1" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/>
+<rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/>
+<rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/>
+</g>
+<g class="l"><circle cx="2.5" cy="1.5" r="2.2" fill="url(#gl)"/><rect x="2" y="1" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="l"><circle cx="0.5" cy="4.5" r="2.2" fill="url(#gl)"/><rect x="0" y="4" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="l"><circle cx="1.5" cy="12.5" r="2.2" fill="url(#gl)"/><rect x="1" y="12" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="r"><circle cx="11.5" cy="1.5" r="2.2" fill="url(#gr)"/><rect x="11" y="1" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="r"><circle cx="13.5" cy="4.5" r="2.2" fill="url(#gr)"/><rect x="13" y="4" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="r"><circle cx="12.5" cy="12.5" r="2.2" fill="url(#gr)"/><rect x="12" y="12" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="s"><circle cx="5.5" cy="0.5" r="2.2" fill="url(#gs)"/><rect x="5" y="0" width="1" height="1" fill="#ff2a2a"/></g>
+<g class="s"><circle cx="8.5" cy="0.5" r="2.2" fill="url(#gs)"/><rect x="8" y="0" width="1" height="1" fill="#ff2a2a"/></g>
 </svg>

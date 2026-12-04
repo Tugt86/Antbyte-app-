@@ -13,7 +13,7 @@
 <!-- بداية -->
 <main id="s-welcome" class="screen active">
   <div class="center">
-    <img class="logo" src="assets/ant.svg" alt="Antbyte">
+    <div class="logo-wrap" id="logo-welcome"></div>
     <h1 class="brand" dir="ltr">Antbyte</h1>
     <p class="muted">تواصل بأقل استهلاك للإنترنت</p>
   </div>
@@ -27,7 +27,7 @@
 <main id="s-login" class="screen">
   <button class="back" data-go="s-welcome" aria-label="رجوع">→</button>
   <div class="form">
-    <img class="logo small" src="assets/ant.svg" alt="">
+    <div class="logo-wrap small" id="logo-login"></div>
     <h2>تسجيل الدخول</h2>
     <label for="l-user">اسم المستخدم</label>
     <input id="l-user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
@@ -43,7 +43,7 @@
 <main id="s-reg-name" class="screen">
   <button class="back" data-go="s-welcome" aria-label="رجوع">→</button>
   <div class="form">
-    <img class="logo small" src="assets/ant.svg" alt="">
+    <div class="logo-wrap small" id="logo-reg"></div>
     <h2>إنشاء حساب</h2>
     <label for="r-user">اختر اسم مستخدم</label>
     <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
@@ -57,7 +57,7 @@
 <main id="s-reg-pass" class="screen">
   <button class="back" data-go="s-reg-name" aria-label="رجوع">→</button>
   <div class="form">
-    <img class="logo small" src="assets/ant.svg" alt="">
+    <div class="logo-wrap small" id="logo-pass"></div>
     <h2>كلمة السر</h2>
     <label for="p1">اكتب كلمة سر قوية لا تقل عن 8 خانات</label>
     <input id="p1" type="password" dir="ltr" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
@@ -69,9 +69,66 @@
   </div>
 </main>
 
-<!-- بعد الدخول: لا شيء يظهر -->
+<!-- الرئيسية: جهات الاتصال -->
 <main id="s-home" class="screen">
-  <div class="center"><img class="logo dim" id="home-ant" src="assets/ant.svg" alt=""></div>
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="avatar me" id="me-avatar">?</span>
+      <div>
+        <div class="topbar-name" id="me-name">—</div>
+        <div class="topbar-sub muted" id="conn-status">متصل</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-search" title="بحث">⌕</button>
+      <button class="icon-btn" id="btn-requests" title="الطلبات">
+        <span>⎘</span>
+        <span class="badge hidden" id="req-badge">0</span>
+      </button>
+      <button class="icon-btn" id="btn-logout" title="خروج">⎋</button>
+    </div>
+  </header>
+  <div class="list" id="contacts-list">
+    <div class="empty" id="contacts-empty">لا جهات اتصال بعد.<br>ابحث عن مستخدم وأرسل طلب مراسلة.</div>
+  </div>
+</main>
+
+<!-- البحث عن مستخدم -->
+<main id="s-search" class="screen">
+  <header class="topbar">
+    <button class="back-inline" data-go="s-home" aria-label="رجوع">→</button>
+    <input class="search-input" id="search-q" dir="ltr" placeholder="اسم المستخدم..." maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false">
+  </header>
+  <div class="list" id="search-results">
+    <div class="empty muted">اكتب اسم مستخدم للبحث</div>
+  </div>
+</main>
+
+<!-- طلبات المراسلة الواردة -->
+<main id="s-requests" class="screen">
+  <header class="topbar">
+    <button class="back-inline" data-go="s-home" aria-label="رجوع">→</button>
+    <div class="topbar-title-only">طلبات المراسلة</div>
+  </header>
+  <div class="list" id="requests-list">
+    <div class="empty muted">لا طلبات حالياً</div>
+  </div>
+</main>
+
+<!-- الدردشة -->
+<main id="s-chat" class="screen">
+  <header class="topbar">
+    <button class="back-inline" id="chat-back" aria-label="رجوع">→</button>
+    <div class="topbar-title">
+      <span class="avatar" id="chat-avatar">?</span>
+      <div class="topbar-name" id="chat-name">—</div>
+    </div>
+  </header>
+  <div class="messages" id="messages"></div>
+  <form class="composer" id="composer">
+    <input id="msg-input" maxlength="500" placeholder="اكتب رسالة..." autocomplete="off" autocorrect="off">
+    <button type="submit" class="send-btn" id="send-btn" disabled>↑</button>
+  </form>
 </main>
 
 <script src="config.js"></script>
