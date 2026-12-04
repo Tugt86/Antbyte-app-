@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Antbyte</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- بداية -->
+<main id="s-welcome" class="screen active">
+  <div class="center">
+    <img class="logo" src="assets/ant.svg" alt="Antbyte">
+    <h1 class="brand" dir="ltr">Antbyte</h1>
+    <p class="muted">تواصل بأقل استهلاك للإنترنت</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary" data-go="s-reg-name">إنشاء حساب</button>
+    <button class="btn" data-go="s-login">تسجيل الدخول</button>
+  </div>
+</main>
+
+<!-- تسجيل الدخول -->
+<main id="s-login" class="screen">
+  <button class="back" data-go="s-welcome" aria-label="رجوع">→</button>
+  <div class="form">
+    <img class="logo small" src="assets/ant.svg" alt="">
+    <h2>تسجيل الدخول</h2>
+    <label for="l-user">اسم المستخدم</label>
+    <input id="l-user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+    <label for="l-pass">رمز الدخول</label>
+    <input id="l-pass" type="password" dir="ltr" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
+    <label class="check"><input type="checkbox" id="l-show"><i></i><span>إظهار رمز الدخول</span></label>
+    <p class="error" id="l-err" role="alert"></p>
+    <button class="btn primary" id="l-btn">دخول</button>
+  </div>
+</main>
+
+<!-- تسجيل حساب: 1 اسم المستخدم -->
+<main id="s-reg-name" class="screen">
+  <button class="back" data-go="s-welcome" aria-label="رجوع">→</button>
+  <div class="form">
+    <img class="logo small" src="assets/ant.svg" alt="">
+    <h2>إنشاء حساب</h2>
+    <label for="r-user">اختر اسم مستخدم</label>
+    <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+    <p class="hint">من 3 إلى 20 خانة: أحرف إنجليزية صغيرة، أرقام، أو _</p>
+    <p class="error" id="r-err" role="alert"></p>
+    <button class="btn primary" id="r-next">التالي</button>
+  </div>
+</main>
+
+<!-- تسجيل حساب: 2 رمز الدخول -->
+<main id="s-reg-pass" class="screen">
+  <button class="back" data-go="s-reg-name" aria-label="رجوع">→</button>
+  <div class="form">
+    <img class="logo small" src="assets/ant.svg" alt="">
+    <h2>رمز الدخول</h2>
+    <label for="p1">اكتب رمز دخول قوي</label>
+    <input id="p1" type="password" dir="ltr" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
+    <label for="p2">أعد كتابة الرمز</label>
+    <input id="p2" type="password" dir="ltr" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
+    <label class="check"><input type="checkbox" id="p-show"><i></i><span>إظهار رمز الدخول</span></label>
+    <p class="hint">8 خانات على الأقل. الأقوى: حروف كبيرة وصغيرة وأرقام ورموز. احفظه جيداً، لا يمكن استرجاعه.</p>
+    <p class="error" id="p-err" role="alert"></p>
+    <button class="btn primary" id="p-btn">إنشاء الحساب</button>
+  </div>
+</main>
+
+<!-- بعد الدخول: لا شيء يظهر -->
+<main id="s-home" class="screen">
+  <div class="center"><img class="logo dim" id="home-ant" src="assets/ant.svg" alt=""></div>
+</main>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

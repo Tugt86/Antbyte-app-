@@ -1,0 +1,33 @@
+:root{--bg:#000;--fg:#fff;--mut:#9a9a9a;--line:#fff;--err:#ff6b6b;--ok:#7dffa0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;
+  -webkit-user-select:none;user-select:none}
+.screen{display:none;position:fixed;inset:0;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));overflow-y:auto}
+.screen.active{display:flex}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.logo{width:220px;height:220px}
+.logo.small{width:96px;height:96px;align-self:center}
+.logo.dim{opacity:.9}
+.brand{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;font-size:30px;margin:8px 0 0}
+.muted{color:var(--mut);line-height:1.8;font-size:15px;margin:6px 0}
+.actions{display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
+.form{flex:1;display:flex;flex-direction:column;gap:10px;max-width:420px;width:100%;margin:0 auto;padding-top:34px;justify-content:center}
+h2{margin:6px 0;font-size:24px;text-align:center}
+label{font-size:14px;color:var(--mut);margin-top:6px}
+input[type=text],input:not([type]),input[type=password]{width:100%;background:#000;color:#fff;border:2px solid #fff;border-radius:0;
+  padding:14px;font-size:17px;font-family:ui-monospace,Menlo,Consolas,monospace;outline:none;-webkit-user-select:text;user-select:text}
+input:focus{box-shadow:0 0 0 2px #fff inset}
+.btn{width:100%;padding:15px;font-size:17px;font-weight:700;background:#000;color:#fff;border:2px solid #fff;border-radius:0;cursor:pointer;
+  box-shadow:4px 4px 0 #fff;transition:transform .05s,box-shadow .05s}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 #fff}
+.btn.primary{background:#fff;color:#000;box-shadow:4px 4px 0 #777}
+.btn:disabled{opacity:.35;box-shadow:none}
+.back{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline-start:16px;background:none;border:0;color:#fff;font-size:28px;padding:6px 10px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.error{min-height:20px;margin:0;color:var(--err);font-size:14px}
+.check{display:flex;align-items:center;gap:10px;color:#fff;font-size:15px;margin-top:2px;cursor:pointer}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.check i{width:22px;height:22px;border:2px solid #fff;display:inline-block;flex:none;position:relative}
+.check input:checked+i::after{content:"";position:absolute;inset:3px;background:#fff}
+.check input:focus-visible+i{box-shadow:0 0 0 2px #888}

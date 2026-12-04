@@ -1,0 +1,8 @@
+{
+  "appId": "com.antbyte.app",
+  "appName": "Antbyte",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#000000" }
+}
