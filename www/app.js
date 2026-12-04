@@ -2,8 +2,18 @@
   'use strict';
   var API = (window.ANTBYTE_API || '').replace(/\/$/, '');
   var $ = function (id) { return document.getElementById(id); };
-  var USER_RE = /^[a-z0-9_]{3,20}$/;
-  var MIN_PASS = 8, MAX_PASS = 64;
+    var MIN_PASS = 8, MAX_PASS = 64;
+  // قواعد اسم المستخدم (على نمط إنستقرام) مع سبب واضح لكل خطأ
+  function userError(u) {
+    if (!u) return 'اكتب اسم المستخدم';
+    if (u.length < 3) return 'اسم المستخدم قصير، يجب ألا يقل عن 3 خانات';
+    if (u.length > 30) return 'اسم المستخدم طويل، يجب ألا يزيد عن 30 خانة';
+    if (!/^[a-z0-9._]+$/.test(u)) return 'اسم المستخدم يقبل الحروف الإنجليزية والأرقام والنقطة (.) والشرطة السفلية (_) فقط';
+    if (!/[a-z]/.test(u)) return 'اسم المستخدم يجب أن يحتوي على حرف إنجليزي واحد على الأقل';
+    if (u.charAt(0) === '.' || u.charAt(u.length - 1) === '.') return 'اسم المستخدم لا يمكن أن يبدأ بنقطة أو ينتهي بها';
+    if (u.indexOf('..') !== -1) return 'اسم المستخدم لا يقبل نقطتين متتاليتين';
+    return '';
+  }
   var state = { username: '' };
 
   // ---------- التنقل ----------
@@ -27,10 +37,16 @@
 
   // ---------- الشبكة ----------
   var MESSAGES = {
-    invalid_username: 'اسم المستخدم غير صالح',
-    invalid_password: 'رمز الدخول غير صالح',
+    username_short: 'اسم المستخدم قصير، يجب ألا يقل عن 3 خانات',
+    username_long: 'اسم المستخدم طويل، يجب ألا يزيد عن 30 خانة',
+    username_chars: 'اسم المستخدم يقبل الحروف الإنجليزية والأرقام والنقطة (.) والشرطة السفلية (_) فقط',
+    username_no_letter: 'اسم المستخدم يجب أن يحتوي على حرف إنجليزي واحد على الأقل',
+    username_period_edge: 'اسم المستخدم لا يمكن أن يبدأ بنقطة أو ينتهي بها',
+    username_double_period: 'اسم المستخدم لا يقبل نقطتين متتاليتين',
+    password_short: 'كلمة السر قصيرة، يجب ألا تقل عن 8 خانات',
+    password_long: 'كلمة السر طويلة، يجب ألا تزيد عن 64 خانة',
     username_taken: 'اسم المستخدم محجوز، اختر اسماً آخر',
-    invalid_credentials: 'اسم المستخدم أو رمز الدخول غير صحيح',
+    invalid_credentials: 'اسم المستخدم أو كلمة السر غير صحيحة',
     too_many_requests: 'محاولات كثيرة، حاول لاحقاً',
     server_error: 'خطأ في الخادم، حاول مجدداً',
     network: 'تعذر الاتصال، تحقق من الإنترنت'
@@ -60,7 +76,7 @@
     if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || '...'; }
     else if (btn.dataset.l) { btn.textContent = btn.dataset.l; }
   }
-  function cleanUser(e) { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); }
+  function cleanUser(e) { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ''); }
   function bindShow(checkId, ids) {
     $(checkId).addEventListener('change', function (e) {
       ids.forEach(function (i) { $(i).type = e.target.checked ? 'text' : 'password'; });
@@ -72,7 +88,8 @@
   $('r-next').addEventListener('click', function () {
     var u = $('r-user').value.trim().toLowerCase(), err = $('r-err'), btn = $('r-next');
     err.textContent = '';
-    if (!USER_RE.test(u)) { err.textContent = 'اسم المستخدم من 3 إلى 20 خانة (a-z و 0-9 و _)'; return; }
+    var ue = userError(u);
+    if (ue) { err.textContent = ue; return; }
     busy(btn, true, 'جارٍ الفحص...');
     post('/api/check', { username: u }).then(function (r) {
       busy(btn, false);
@@ -84,14 +101,16 @@
     }).catch(function (e) { busy(btn, false); err.textContent = msg(e); });
   });
 
-  // ---------- تسجيل حساب: 2 رمز الدخول مرتين ----------
+  // ---------- تسجيل حساب: 2 كلمة السر مرتين ----------
   bindShow('p-show', ['p1', 'p2']);
   $('p-btn').addEventListener('click', function () {
     var p1 = $('p1').value, p2 = $('p2').value, err = $('p-err'), btn = $('p-btn');
     err.textContent = '';
-    if (p1.length < MIN_PASS) { err.textContent = 'رمز الدخول قصير، ' + MIN_PASS + ' خانات على الأقل'; return; }
-    if (p1.length > MAX_PASS) { err.textContent = 'رمز الدخول طويل جداً'; return; }
-    if (p1 !== p2) { err.textContent = 'الرمزان غير متطابقين'; return; }
+    if (!p1) { err.textContent = 'اكتب كلمة السر'; return; }
+    if (p1.length < MIN_PASS) { err.textContent = 'كلمة السر قصيرة (' + p1.length + ' خانات)، يجب ألا تقل عن ' + MIN_PASS + ' خانات'; return; }
+    if (p1.length > MAX_PASS) { err.textContent = 'كلمة السر طويلة، يجب ألا تزيد عن ' + MAX_PASS + ' خانة'; return; }
+    if (!p2) { err.textContent = 'أعد كتابة كلمة السر في الخانة الثانية'; return; }
+    if (p1 !== p2) { err.textContent = 'كلمتا السر غير متطابقتين، تأكد من كتابتهما بنفس الشكل'; return; }
     busy(btn, true, 'جارٍ إنشاء الحساب...');
     post('/api/register', { username: state.username, password: p1 }).then(function (r) {
       busy(btn, false);
@@ -101,7 +120,7 @@
       show('s-home');
     }).catch(function (e) {
       busy(btn, false);
-      if (e.code === 'username_taken') { $('r-err').textContent = MESSAGES.username_taken; show('s-reg-name'); }
+      if (e.code === 'username_taken' || /^username_/.test(e.code)) { $('r-err').textContent = msg(e); show('s-reg-name'); }
       else err.textContent = msg(e);
     });
   });
@@ -113,7 +132,7 @@
   function login() {
     var u = $('l-user').value.trim().toLowerCase(), p = $('l-pass').value, err = $('l-err'), btn = $('l-btn');
     err.textContent = '';
-    if (!u || !p) { err.textContent = 'أدخل اسم المستخدم ورمز الدخول'; return; }
+    if (!u || !p) { err.textContent = 'أدخل اسم المستخدم وكلمة السر'; return; }
     busy(btn, true, 'جارٍ الدخول...');
     post('/api/login', { username: u, password: p }).then(function (r) {
       busy(btn, false);
@@ -139,6 +158,21 @@
       show('s-welcome');
     }
   });
+
+  // ---------- زر الرجوع في أندرويد: خطوة للخلف، والخروج فقط من الشاشة الأولى أو الرئيسية ----------
+  var PARENT = { 's-login': 's-welcome', 's-reg-name': 's-welcome', 's-reg-pass': 's-reg-name' };
+  function currentScreen() {
+    var a = document.querySelector('.screen.active');
+    return a ? a.id : 's-welcome';
+  }
+  var AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (AppPlugin && AppPlugin.addListener) {
+    AppPlugin.addListener('backButton', function () {
+      var back = PARENT[currentScreen()];
+      if (back) { clearErrors(); show(back); }
+      else AppPlugin.exitApp();
+    });
+  }
 
   // ---------- البداية ----------
   if (load('antbyte_token')) show('s-home');

@@ -30,10 +30,10 @@
     <img class="logo small" src="assets/ant.svg" alt="">
     <h2>تسجيل الدخول</h2>
     <label for="l-user">اسم المستخدم</label>
-    <input id="l-user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
-    <label for="l-pass">رمز الدخول</label>
+    <input id="l-user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
+    <label for="l-pass">كلمة السر</label>
     <input id="l-pass" type="password" dir="ltr" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
-    <label class="check"><input type="checkbox" id="l-show"><i></i><span>إظهار رمز الدخول</span></label>
+    <label class="check"><input type="checkbox" id="l-show"><i></i><span>إظهار كلمة السر</span></label>
     <p class="error" id="l-err" role="alert"></p>
     <button class="btn primary" id="l-btn">دخول</button>
   </div>
@@ -46,25 +46,24 @@
     <img class="logo small" src="assets/ant.svg" alt="">
     <h2>إنشاء حساب</h2>
     <label for="r-user">اختر اسم مستخدم</label>
-    <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
-    <p class="hint">من 3 إلى 20 خانة: أحرف إنجليزية صغيرة، أرقام، أو _</p>
+    <input id="r-user" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
+    <p class="hint">من 3 إلى 30 خانة: حروف إنجليزية وأرقام ونقطة (.) وشرطة سفلية (_)، مع حرف واحد على الأقل.</p>
     <p class="error" id="r-err" role="alert"></p>
     <button class="btn primary" id="r-next">التالي</button>
   </div>
 </main>
 
-<!-- تسجيل حساب: 2 رمز الدخول -->
+<!-- تسجيل حساب: 2 كلمة السر -->
 <main id="s-reg-pass" class="screen">
   <button class="back" data-go="s-reg-name" aria-label="رجوع">→</button>
   <div class="form">
     <img class="logo small" src="assets/ant.svg" alt="">
-    <h2>رمز الدخول</h2>
-    <label for="p1">اكتب رمز دخول قوي</label>
+    <h2>كلمة السر</h2>
+    <label for="p1">اكتب كلمة سر قوية لا تقل عن 8 خانات</label>
     <input id="p1" type="password" dir="ltr" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
-    <label for="p2">أعد كتابة الرمز</label>
+    <label for="p2">أعد كتابة كلمة السر</label>
     <input id="p2" type="password" dir="ltr" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
-    <label class="check"><input type="checkbox" id="p-show"><i></i><span>إظهار رمز الدخول</span></label>
-    <p class="hint">8 خانات على الأقل. الأقوى: حروف كبيرة وصغيرة وأرقام ورموز. احفظه جيداً، لا يمكن استرجاعه.</p>
+    <label class="check"><input type="checkbox" id="p-show"><i></i><span>إظهار كلمة السر</span></label>
     <p class="error" id="p-err" role="alert"></p>
     <button class="btn primary" id="p-btn">إنشاء الحساب</button>
   </div>
