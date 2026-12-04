@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0b">
 <title>Antbyte</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css">
@@ -39,7 +39,7 @@
   </div>
 </main>
 
-<!-- تسجيل حساب: 1 اسم المستخدم -->
+<!-- تسجيل حساب: 1 -->
 <main id="s-reg-name" class="screen">
   <button class="back" data-go="s-welcome" aria-label="رجوع">→</button>
   <div class="form">
@@ -53,7 +53,7 @@
   </div>
 </main>
 
-<!-- تسجيل حساب: 2 كلمة السر -->
+<!-- تسجيل حساب: 2 -->
 <main id="s-reg-pass" class="screen">
   <button class="back" data-go="s-reg-name" aria-label="رجوع">→</button>
   <div class="form">
@@ -69,42 +69,42 @@
   </div>
 </main>
 
-<!-- الرئيسية: جهات الاتصال -->
+<!-- الرئيسية -->
 <main id="s-home" class="screen">
   <header class="topbar">
     <div class="topbar-title">
       <span class="avatar me" id="me-avatar">?</span>
       <div>
         <div class="topbar-name" id="me-name">—</div>
-        <div class="topbar-sub muted" id="conn-status">متصل</div>
+        <div class="topbar-sub" id="conn-status">متصل</div>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="btn-search" title="بحث">⌕</button>
-      <button class="icon-btn" id="btn-requests" title="الطلبات">
-        <span>⎘</span>
+      <button class="icon-btn" id="btn-search" title="بحث" aria-label="بحث">⌕</button>
+      <button class="icon-btn" id="btn-requests" title="الطلبات" aria-label="طلبات">
+        <span>✉</span>
         <span class="badge hidden" id="req-badge">0</span>
       </button>
-      <button class="icon-btn" id="btn-logout" title="خروج">⎋</button>
+      <button class="icon-btn" id="btn-logout" title="خروج" aria-label="خروج">⏻</button>
     </div>
   </header>
   <div class="list" id="contacts-list">
-    <div class="empty" id="contacts-empty">لا جهات اتصال بعد.<br>ابحث عن مستخدم وأرسل طلب مراسلة.</div>
+    <div class="empty">لا جهات اتصال بعد.<br>ابحث عن مستخدم وأرسل طلب مراسلة.</div>
   </div>
 </main>
 
-<!-- البحث عن مستخدم -->
+<!-- البحث -->
 <main id="s-search" class="screen">
   <header class="topbar">
     <button class="back-inline" data-go="s-home" aria-label="رجوع">→</button>
-    <input class="search-input" id="search-q" dir="ltr" placeholder="اسم المستخدم..." maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <input class="search-input" id="search-q" dir="ltr" placeholder="ابحث باسم المستخدم..." maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false">
   </header>
   <div class="list" id="search-results">
     <div class="empty muted">اكتب اسم مستخدم للبحث</div>
   </div>
 </main>
 
-<!-- طلبات المراسلة الواردة -->
+<!-- الطلبات -->
 <main id="s-requests" class="screen">
   <header class="topbar">
     <button class="back-inline" data-go="s-home" aria-label="رجوع">→</button>
@@ -125,11 +125,39 @@
     </div>
   </header>
   <div class="messages" id="messages"></div>
+  <div class="reply-bar" id="reply-bar">
+    <div class="reply-bar-body">
+      <div class="reply-bar-label" id="reply-label">رد</div>
+      <div class="reply-bar-text" id="reply-text"></div>
+    </div>
+    <button type="button" class="reply-bar-close" id="reply-cancel" aria-label="إلغاء">×</button>
+  </div>
   <form class="composer" id="composer">
-    <input id="msg-input" maxlength="500" placeholder="اكتب رسالة..." autocomplete="off" autocorrect="off">
-    <button type="submit" class="send-btn" id="send-btn" disabled>↑</button>
+    <input id="msg-input" maxlength="500" placeholder="رسالة..." autocomplete="off" autocorrect="off">
+    <button type="submit" class="send-btn" id="send-btn" disabled aria-label="إرسال">↑</button>
   </form>
 </main>
+
+<!-- قائمة إجراءات الرسالة -->
+<div class="overlay" id="msg-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="react-row" id="react-row">
+      <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+      <button type="button" class="react-btn" data-emoji="😂">😂</button>
+      <button type="button" class="react-btn" data-emoji="😮">😮</button>
+      <button type="button" class="react-btn" data-emoji="😢">😢</button>
+      <button type="button" class="react-btn" data-emoji="😡">😡</button>
+      <button type="button" class="react-btn" data-emoji="👍">👍</button>
+      <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+    </div>
+    <div class="sheet-preview" id="sheet-preview"></div>
+    <button type="button" class="sheet-item" id="act-reply"><span class="si">↩</span> رد</button>
+    <button type="button" class="sheet-item" id="act-edit"><span class="si">✎</span> تعديل</button>
+    <button type="button" class="sheet-item danger" id="act-delete"><span class="si">🗑</span> حذف</button>
+    <button type="button" class="sheet-item" id="act-cancel"><span class="si">×</span> إلغاء</button>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script src="app.js"></script>

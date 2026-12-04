@@ -3,7 +3,7 @@
   var API = (window.ANTBYTE_API || '').replace(/\/$/, '');
   var $ = function (id) { return document.getElementById(id); };
   var MIN_PASS = 8, MAX_PASS = 64, MAX_MSG = 500;
-  var POLL_MS = 10000; // 10s polling — خفيف على البيانات
+  // long-poll: الرسالة تظهر فور وصولها دون استطلاع متكرر
 
   // ---------- شعار النملة (مضمّن ليشتغل الوميض على WebView) ----------
   var ANT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 18 19" shape-rendering="crispEdges">'
@@ -65,6 +65,11 @@
     token: null,
     chatWith: null,
     lastMsgId: null,
+    lastUpdate: null,
+    replyTo: null,
+    editingId: null,
+    activeMsg: null,
+    msgIndex: {},
     pollTimer: null
   };
 
@@ -118,17 +123,19 @@
     return h;
   }
 
-  function req(method, path, body) {
+  function req(method, path, body, timeoutMs) {
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 30000);
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 30000);
     var opts = { method: method, headers: authHeaders(), signal: ctrl.signal };
     if (body !== undefined) opts.body = JSON.stringify(body);
     return fetch(API + path, opts).then(function (r) {
       clearTimeout(timer);
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401) {
-          logout(true);
-          var err = new Error('unauthorized'); err.code = 'unauthorized'; throw err;
+          // invalid_credentials أثناء تسجيل الدخول ≠ انتهاء جلسة
+          var code = j.error || 'unauthorized';
+          if (code === 'unauthorized' && state.token) logout(true);
+          var err = new Error(code); err.code = code; throw err;
         }
         if (!r.ok) { var err2 = new Error(j.error || 'server_error'); err2.code = j.error || 'server_error'; throw err2; }
         return j;
@@ -390,69 +397,244 @@
   });
 
   // ---------- الدردشة ----------
+  function clearReplyEdit() {
+    state.replyTo = null;
+    state.editingId = null;
+    $('reply-bar').classList.remove('show');
+    $('msg-input').placeholder = 'رسالة...';
+  }
+
   function openChat(username) {
     state.chatWith = username;
     state.lastMsgId = null;
+    state.lastUpdate = null;
+    state.seenIds = {};
+    state.msgIndex = {};
+    clearReplyEdit();
     setAvatar($('chat-avatar'), username);
     $('chat-name').textContent = username;
     $('messages').innerHTML = '';
     $('msg-input').value = '';
     $('send-btn').disabled = true;
     show('s-chat');
-    loadMessages(true);
-    startPoll();
+    loadMessages(true, false).then(function () { startPoll(); });
   }
 
   $('chat-back').addEventListener('click', function () {
     stopPoll();
     state.chatWith = null;
+    clearReplyEdit();
     show('s-home');
     loadContacts();
   });
 
-  function loadMessages(scrollBottom) {
-    if (!state.chatWith) return;
+  function loadMessages(scrollBottom, wait) {
+    if (!state.chatWith) return Promise.resolve();
     var q = '/api/messages?with=' + encodeURIComponent(state.chatWith);
     if (state.lastMsgId) q += '&after=' + encodeURIComponent(state.lastMsgId);
-    get(q).then(function (r) {
+    if (state.lastUpdate) q += '&since=' + encodeURIComponent(state.lastUpdate);
+    if (wait) q += '&wait=1';
+    return req('GET', q, undefined, wait ? 35000 : 30000).then(function (r) {
       var msgs = r.messages || [];
-      if (!msgs.length) return;
+      var updates = r.updates || [];
       var box = $('messages');
       var wasBottom = scrollBottom || (box.scrollHeight - box.scrollTop - box.clientHeight < 80);
+
+      updates.forEach(function (m) {
+        if (m.updatedAt && (!state.lastUpdate || m.updatedAt > state.lastUpdate)) state.lastUpdate = m.updatedAt;
+        applyMsgUpdate(m);
+      });
+
       msgs.forEach(function (m) {
+        if (m.id && state.seenIds && state.seenIds[m.id]) {
+          applyMsgUpdate(m);
+          return;
+        }
+        if (m.id) {
+          if (!state.seenIds) state.seenIds = {};
+          state.seenIds[m.id] = 1;
+        }
         appendMsg(m);
         state.lastMsgId = m.id;
+        if (m.updatedAt && (!state.lastUpdate || m.updatedAt > state.lastUpdate)) state.lastUpdate = m.updatedAt;
+        else if (m.at && (!state.lastUpdate || m.at > state.lastUpdate)) state.lastUpdate = m.at;
       });
       if (wasBottom) box.scrollTop = box.scrollHeight;
-    }).catch(function () {});
+    }).catch(function (e) {
+      if (e && e.code === 'network') return;
+    });
+  }
+
+  function formatTime(iso) {
+    try {
+      var d = new Date(iso);
+      return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  function renderReactions(reactions) {
+    if (!reactions) return '';
+    var keys = Object.keys(reactions);
+    if (!keys.length) return '';
+    return '<div class="msg-reactions">' + keys.map(function (em) {
+      var r = reactions[em];
+      var cls = r.mine ? 'rxn mine' : 'rxn';
+      return '<span class="' + cls + '" data-rxn="' + escapeAttr(em) + '">' + em + (r.count > 1 ? ' ' + r.count : '') + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function buildMsgInner(m) {
+    if (m.deleted) {
+      return '<div class="msg deleted">تم حذف هذه الرسالة</div><div class="msg-meta"><span class="msg-time">' + formatTime(m.at) + '</span></div>';
+    }
+    var reply = '';
+    if (m.replyText) {
+      var who = m.replyFrom ? escapeHtml(m.replyFrom) + ': ' : '';
+      reply = '<div class="msg-reply-ref">' + who + escapeHtml(m.replyText) + '</div>';
+    }
+    var meta = '<div class="msg-meta"><span class="msg-time">' + formatTime(m.at) + '</span>'
+      + (m.edited ? '<span class="msg-edited">معدّلة</span>' : '') + '</div>';
+    return reply + '<div class="msg">' + escapeHtml(m.text) + '</div>' + meta + renderReactions(m.reactions);
   }
 
   function appendMsg(m) {
     var box = $('messages');
-    var div = document.createElement('div');
-    div.className = 'msg ' + (m.from === state.username ? 'me' : 'them');
-    var time = '';
-    if (m.at) {
-      try {
-        var d = new Date(m.at);
-        time = '<div class="msg-time">' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</div>';
-      } catch (e) {}
-    }
-    div.innerHTML = escapeHtml(m.text) + time;
-    box.appendChild(div);
+    var wrap = document.createElement('div');
+    var mine = m.from === state.username;
+    wrap.className = 'msg-wrap ' + (mine ? 'me' : 'them');
+    if (m.id) wrap.dataset.id = m.id;
+    wrap.innerHTML = buildMsgInner(m);
+    box.appendChild(wrap);
+    if (m.id) state.msgIndex[m.id] = { el: wrap, data: m };
+  }
+
+  function applyMsgUpdate(m) {
+    if (!m.id || !state.msgIndex[m.id]) return;
+    var entry = state.msgIndex[m.id];
+    entry.data = Object.assign({}, entry.data, m);
+    entry.el.innerHTML = buildMsgInner(entry.data);
   }
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   function startPoll() {
     stopPoll();
-    state.pollTimer = setInterval(function () {
-      if (state.chatWith) loadMessages(false);
-    }, POLL_MS);
+    state.pollAlive = true;
+    function loop() {
+      if (!state.pollAlive || !state.chatWith) return;
+      loadMessages(false, true).then(function () {
+        if (state.pollAlive && state.chatWith) loop();
+      });
+    }
+    loop();
   }
   function stopPoll() {
-    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    state.pollAlive = false;
   }
+
+  // فتح قائمة الإجراءات بالضغط المطوّل / النقر
+  var pressTimer = null;
+  $('messages').addEventListener('pointerdown', function (e) {
+    var wrap = e.target.closest('.msg-wrap');
+    if (!wrap || !wrap.dataset.id) return;
+    if (e.target.closest('[data-rxn]')) return;
+    pressTimer = setTimeout(function () {
+      pressTimer = null;
+      openMsgSheet(wrap.dataset.id);
+    }, 420);
+  });
+  $('messages').addEventListener('pointerup', function () { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
+  $('messages').addEventListener('pointercancel', function () { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
+  $('messages').addEventListener('pointerleave', function () { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
+  // نقر عادي على فقاعة أيضاً يفتح القائمة (أسهل على الموبايل)
+  $('messages').addEventListener('click', function (e) {
+    var rxn = e.target.closest('[data-rxn]');
+    if (rxn) {
+      var wrap = rxn.closest('.msg-wrap');
+      if (wrap && wrap.dataset.id) toggleReact(wrap.dataset.id, rxn.getAttribute('data-rxn'));
+    }
+  });
+  // نقر مزدوج لفتح القائمة بسرعة
+  $('messages').addEventListener('dblclick', function (e) {
+    var wrap = e.target.closest('.msg-wrap');
+    if (wrap && wrap.dataset.id) openMsgSheet(wrap.dataset.id);
+  });
+
+  function openMsgSheet(id) {
+    var entry = state.msgIndex[id];
+    if (!entry || entry.data.deleted) return;
+    state.activeMsg = entry.data;
+    var mine = entry.data.from === state.username;
+    $('sheet-preview').textContent = entry.data.text || '';
+    $('act-edit').style.display = mine ? '' : 'none';
+    $('act-delete').style.display = mine ? '' : 'none';
+    $('msg-sheet').classList.add('show');
+  }
+  function closeMsgSheet() {
+    $('msg-sheet').classList.remove('show');
+    state.activeMsg = null;
+  }
+  $('msg-sheet').addEventListener('click', function (e) {
+    if (e.target === $('msg-sheet')) closeMsgSheet();
+  });
+  $('act-cancel').addEventListener('click', closeMsgSheet);
+
+  $('act-reply').addEventListener('click', function () {
+    if (!state.activeMsg) return;
+    state.editingId = null;
+    state.replyTo = { id: state.activeMsg.id, text: state.activeMsg.text, from: state.activeMsg.from };
+    $('reply-label').textContent = 'رد على ' + state.activeMsg.from;
+    $('reply-text').textContent = state.activeMsg.text;
+    $('reply-bar').classList.add('show');
+    $('msg-input').placeholder = 'اكتب ردك...';
+    closeMsgSheet();
+    $('msg-input').focus();
+  });
+
+  $('act-edit').addEventListener('click', function () {
+    if (!state.activeMsg || state.activeMsg.from !== state.username) return;
+    state.replyTo = null;
+    state.editingId = state.activeMsg.id;
+    $('reply-bar').classList.remove('show');
+    $('msg-input').value = state.activeMsg.text;
+    $('msg-input').placeholder = 'تعديل الرسالة...';
+    $('send-btn').disabled = !state.activeMsg.text.trim();
+    closeMsgSheet();
+    $('msg-input').focus();
+  });
+
+  $('act-delete').addEventListener('click', function () {
+    if (!state.activeMsg || state.activeMsg.from !== state.username) return;
+    var id = state.activeMsg.id;
+    closeMsgSheet();
+    if (!confirm('حذف الرسالة؟')) return;
+    req('DELETE', '/api/messages/' + encodeURIComponent(id)).then(function () {
+      applyMsgUpdate({ id: id, deleted: true, text: '', reactions: {} });
+    }).catch(function (err) { alert(msg(err)); });
+  });
+
+  // تفاعل من الشريط
+  $('react-row').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-emoji]');
+    if (!btn || !state.activeMsg) return;
+    var id = state.activeMsg.id;
+    var emoji = btn.getAttribute('data-emoji');
+    closeMsgSheet();
+    toggleReact(id, emoji);
+  });
+
+  function toggleReact(id, emoji) {
+    post('/api/messages/' + encodeURIComponent(id) + '/react', { emoji: emoji }).then(function (r) {
+      applyMsgUpdate({ id: id, reactions: r.reactions || {} });
+      if (r.updatedAt && (!state.lastUpdate || r.updatedAt > state.lastUpdate)) state.lastUpdate = r.updatedAt;
+    }).catch(function (err) { alert(msg(err)); });
+  }
+
+  $('reply-cancel').addEventListener('click', function () {
+    clearReplyEdit();
+    $('msg-input').value = '';
+    $('send-btn').disabled = true;
+  });
 
   $('msg-input').addEventListener('input', function () {
     $('send-btn').disabled = !this.value.trim();
@@ -463,13 +645,63 @@
     var text = $('msg-input').value.trim();
     if (!text || !state.chatWith) return;
     if (text.length > MAX_MSG) text = text.slice(0, MAX_MSG);
+
+    // تعديل
+    if (state.editingId) {
+      var eid = state.editingId;
+      $('msg-input').value = '';
+      $('send-btn').disabled = true;
+      clearReplyEdit();
+      req('PATCH', '/api/messages/' + encodeURIComponent(eid), { text: text }).then(function (r) {
+        applyMsgUpdate({ id: eid, text: r.text || text, edited: true });
+        if (r.updatedAt && (!state.lastUpdate || r.updatedAt > state.lastUpdate)) state.lastUpdate = r.updatedAt;
+      }).catch(function (err) { alert(msg(err)); });
+      return;
+    }
+
+    var replyTo = state.replyTo ? state.replyTo.id : null;
+    var replyText = state.replyTo ? state.replyTo.text : null;
+    var replyFrom = state.replyTo ? state.replyTo.from : null;
     $('msg-input').value = '';
     $('send-btn').disabled = true;
-    // عرض فوري
-    appendMsg({ from: state.username, text: text, at: new Date().toISOString() });
+    clearReplyEdit();
+
+    var temp = {
+      from: state.username,
+      text: text,
+      at: new Date().toISOString(),
+      replyTo: replyTo,
+      replyText: replyText,
+      replyFrom: replyFrom,
+      reactions: {}
+    };
+    appendMsg(temp);
     $('messages').scrollTop = $('messages').scrollHeight;
-    post('/api/messages', { to: state.chatWith, text: text }).then(function (r) {
-      if (r.id) state.lastMsgId = r.id;
+
+    var body = { to: state.chatWith, text: text };
+    if (replyTo) body.replyTo = replyTo;
+    post('/api/messages', body).then(function (r) {
+      if (r.id) {
+        state.lastMsgId = r.id;
+        if (!state.seenIds) state.seenIds = {};
+        state.seenIds[r.id] = 1;
+        // اربط العنصر المؤقت بالمعرّف الحقيقي
+        var nodes = $('messages').querySelectorAll('.msg-wrap.me');
+        var last = nodes[nodes.length - 1];
+        if (last && !last.dataset.id) {
+          last.dataset.id = r.id;
+          state.msgIndex[r.id] = {
+            el: last,
+            data: Object.assign({}, temp, {
+              id: r.id,
+              replyTo: r.replyTo || replyTo,
+              replyText: r.replyText || replyText,
+              replyFrom: r.replyFrom || replyFrom
+            })
+          };
+        }
+        if (r.at && (!state.lastUpdate || r.at > state.lastUpdate)) state.lastUpdate = r.at;
+      }
     }).catch(function (err) {
       alert(msg(err));
     });
